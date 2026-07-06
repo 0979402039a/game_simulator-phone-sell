@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Repair Shop Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen active">
+            <div class="glass-panel menu-panel">
+                <h1>PC Repair Shop Simulator</h1>
+                <input type="text" id="shop-name-input" placeholder="ตั้งชื่อร้านของคุณ...">
+                <button id="start-btn" class="btn primary-btn">เริ่มกิจการ</button>
+                <div class="leaderboard-preview">
+                    <h3>🏆 ร้านยอดฮิต</h3>
+                    <ul id="mock-leaderboard-menu"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <!-- HUD -->
+            <div class="hud glass-panel">
+                <div class="hud-item"><i class="fas fa-store"></i> <span id="hud-shop-name">ร้านของฉัน</span></div>
+                <div class="hud-item"><i class="fas fa-wallet"></i> ฿<span id="hud-money">10,000</span></div>
+                <div class="hud-item"><i class="fas fa-calendar-alt"></i> วันที่ <span id="hud-day">1</span>/30</div>
+                <div class="hud-item"><i class="fas fa-clock"></i> <span id="hud-time">08:00</span></div>
+            </div>
+
+            <div class="actions-bar">
+                <button id="shop-toggle-btn" class="btn success-btn">เปิดร้าน</button>
+                <button id="tablet-btn" class="btn tablet-btn"><i class="fas fa-tablet-alt"></i> สั่งของออนไลน์</button>
+            </div>
+
+            <!-- Shop Environment -->
+            <div class="shop-environment">
+                <!-- Customer Character -->
+                <div id="customer-area" class="hidden">
+                    <div class="customer-avatar">
+                        <i class="fas fa-user-circle fa-7x"></i>
+                    </div>
+                    <!-- Dialogue Box -->
+                    <div class="dialogue-box glass-panel">
+                        <p id="customer-dialogue">สวัสดีครับ คอมผมเปิดไม่ติดเลย ช่วยดูให้หน่อยครับ</p>
+                        <div class="dialogue-choices" id="dialogue-choices">
+                            <button class="btn primary-btn" id="accept-job-btn">รับซ่อม</button>
+                            <button class="btn danger-btn" id="reject-job-btn">ปฏิเสธ</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Counter -->
+                <div class="shop-counter"></div>
+            </div>
+
+            <!-- Tablet Screen (Overlay) -->
+            <div id="tablet-screen" class="overlay hidden">
+                <div class="tablet-device glass-panel">
+                    <button class="close-btn" id="close-tablet-btn"><i class="fas fa-times"></i></button>
+                    <h2>🛒 PC Parts Online</h2>
+                    <div class="tablet-tabs">
+                        <button class="tab-btn active" data-tab="parts">อะไหล่</button>
+                        <button class="tab-btn" data-tab="inventory">คลังสินค้า</button>
+                    </div>
+                    <div id="tablet-content" class="tablet-content">
+                        <!-- Parts List will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workbench Screen (Overlay) -->
+            <div id="workbench-screen" class="overlay hidden">
+                <div class="workbench-desk glass-panel">
+                    <button class="close-btn" id="close-workbench-btn"><i class="fas fa-times"></i></button>
+                    <h2>🛠️ โต๊ะซ่อมคอม / ประกอบคอม</h2>
+                    <div class="workbench-layout">
+                        <div class="pc-case">
+                            <div class="slot cpu-slot" data-part="cpu">CPU <span class="installed">ไม่มี</span></div>
+                            <div class="slot mb-slot" data-part="mb">Mainboard <span class="installed">ไม่มี</span></div>
+                            <div class="slot ram-slot" data-part="ram">RAM <span class="installed">ไม่มี</span></div>
+                        </div>
+                        <div class="workbench-inventory">
+                            <h3>อะไหล่ที่คุณมี</h3>
+                            <div id="workbench-inventory-list"></div>
+                        </div>
+                    </div>
+                    <button id="finish-job-btn" class="btn success-btn">ส่งงานลูกค้า</button>
+                </div>
+            </div>
+
+            <!-- End of Month Summary -->
+            <div id="summary-screen" class="overlay hidden">
+                <div class="glass-panel summary-panel">
+                    <h2>สรุปยอดประจำเดือน</h2>
+                    <p>รายรับรวม: ฿<span id="summary-income">0</span></p>
+                    <p>รายจ่ายรวม (ค่าของ): ฿<span id="summary-expense">0</span></p>
+                    <p>ค่าเช่าร้าน: ฿2,000</p>
+                    <hr>
+                    <h3>กำไรสุทธิ: <span id="summary-profit" class="profit-positive">฿0</span></h3>
+                    <div class="leaderboard-section">
+                        <h3>🏆 Leaderboard</h3>
+                        <ul id="summary-leaderboard"></ul>
+                    </div>
+                    <button id="next-month-btn" class="btn primary-btn">เริ่มเดือนถัดไป</button>
+                </div>
+            </div>
+            
+            <!-- Game Over Screen -->
+            <div id="gameover-screen" class="overlay hidden">
+                <div class="glass-panel summary-panel">
+                    <h2 class="danger-text">Game Over!</h2>
+                    <p>คุณไม่มีเงินพอจ่ายค่าเช่าร้าน หรือล้มละลาย!</p>
+                    <button id="restart-btn" class="btn primary-btn">เล่นใหม่</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
